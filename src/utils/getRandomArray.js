@@ -1,3 +1,7 @@
 export function getRandomArray(length) {
-    return Array.from({length: length}, () => Math.floor(Math.random() * length));
+    let uniqueValues = new Set();
+    while (uniqueValues.size < length) {
+        uniqueValues.add(Math.floor(Math.random() * (length + (length)) ));
+    }
+    return Array.from(uniqueValues).sort((a,b) => a - b);
 }
