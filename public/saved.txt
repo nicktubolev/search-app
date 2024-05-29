@@ -1,47 +1,45 @@
 import { useState } from "react";
 import "./App.css";
-import { getRandomArray } from "./utils/getRandomArray";
 import { useForm } from "react-hook-form";
-import { linearSearch } from "./utils/linearSearch";
 import Block from "./components/UI/Block";
-import { interpolationSearch } from "./utils/interpolationSearch";
-import { fibonacciSearch } from "./utils/fibonacciSearch";
-import { hashSearch } from "./utils/hashSearch";
 import Header from "./components/Header";
-import { useCreateHistoryMessage } from "./hooks/useCreateHistoryMessage";
 import Square from "./components/UI/Square";
-import { clearElementsStatus } from "./utils/clearElementsStatus";
 import Button from "./components/UI/Button";
 import { useEffect } from "react";
+import { searchMethods } from "./utils/SearchMethods";
+import { hooks } from "./hooks/Hooks";
 
 function App() {
   const [formData, setFormData] = useState();
   const [array, setArray] = useState();
   const [searchedIndex, setSearchedIndex] = useState();
-  const { createHistoryMessage } = useCreateHistoryMessage();
+  const [comparisonsNumber, setComparisonsNumber] = useState();
+  const { createHistoryMessage } = hooks.useCreateHistoryMessage();
 
-  const { register, watch } = useForm();
+  const { register, watch, handleSubmit } = useForm();
 
-  const onSubmit = (data) => {
-    setFormData(data)
-  }
+  const onSubmit = (data) => {};
 
-  // useEffect(() => {
-  //   const { unsubscribe } = watch((formData) => {
-  //     if(+formData.arraySize < 1000 ) {
-  //       setFormData(formData);
-  //       console.log(formData);
-  //     }
-  //   });
+  useEffect(() => {
+    const { unsubscribe } = watch((formData) => {
+      console.log("trying to search...");
+      if (
+        Number.isInteger(+formData.arraySize) &&
+        +formData.arraySize < 1000 &&
+        +formData.arraySize > 0
+      ) {
+        setFormData(formData);
+        console.log(formData);
+      }
+    });
 
+    return () => {
+      unsubscribe();
+    };
+  }, [watch]);
 
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, [watch]);
-
-  function generateArray() {
-    const numbersArray = getRandomArray(formData ? formData?.arraySize : 20);
+  const generateArray = () => {
+    const numbersArray = hooks.getRandomArray(formData ? formData?.arraySize : 20);
     const elementsArray = numbersArray.map((number) => ({
       status: "NOTCOMPARED",
       number: number,
@@ -50,34 +48,39 @@ function App() {
     setSearchedIndex(undefined);
   }
 
-  function handleSearch() {
-    let index;
+  const handleSearch = () => {
+    let result;
     setSearchedIndex(-1);
     if (formData?.searchValue) {
       switch (formData.method) {
         case "linear search":
-          clearElementsStatus(array, setArray);
-          index = linearSearch(array, formData.searchValue, setArray);
-          setSearchedIndex(index);
-          createHistoryMessage("liner search", array, index);
+          hooks.clearElementsStatus(array, setArray);
+          result = searchMethods.linearSearch(array, formData.searchValue, setArray);
+          setSearchedIndex(result.index);
+          setComparisonsNumber(result.comparisons);
+          createHistoryMessage("liner search", array, result.index, comparisonsNumber);
           return;
         case "interpolation search":
-          clearElementsStatus(array, setArray);
-          index = interpolationSearch(array, formData.searchValue, setArray);
-          setSearchedIndex(index);
-          createHistoryMessage("interpolation search", array, index);
+          hooks.clearElementsStatus(array, setArray);
+          result = searchMethods.interpolationSearch(array, formData.searchValue, setArray);
+          console.log(result);
+          setSearchedIndex(result.index);
+          setComparisonsNumber(result.comparisons);
+          createHistoryMessage("interpolation search", array, result.index, result.comparisons);
           return;
         case "fibonacci search":
-          clearElementsStatus(array, setArray);
-          index = fibonacciSearch(array, formData.searchValue, setArray);
-          setSearchedIndex(index);
-          createHistoryMessage("fibonacci search", array, index);
+          hooks.clearElementsStatus(array, setArray);
+          result = searchMethods.fibonacciSearch(array, formData.searchValue, setArray);
+          setSearchedIndex(result.index);
+          setComparisonsNumber(result.comparisons);
+          createHistoryMessage("fibonacci search", array, result.index, result.comparisons);
           return;
         case "hash search":
-          clearElementsStatus(array, setArray);
-          index = hashSearch(array, formData.searchValue, setArray);
-          setSearchedIndex(index);
-          createHistoryMessage("hash search", array, index);
+          hooks.clearElementsStatus(array, setArray);
+          result = searchMethods.hashSearch(array, formData.searchValue, setArray);
+          setSearchedIndex(result.index);
+          setComparisonsNumber(result.comparisons);
+          createHistoryMessage("hash search", array, result.index, result.comparisons);
           return;
         default:
           break;
@@ -92,14 +95,18 @@ function App() {
       <Header />
       <div className="flex gap-10 py-20">
         <div className="shrink-0 grow-0 w-[400px]">
-          <form onSubmit={onSubmit}
-           className="flex flex-col gap-4 w-[200px]">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4 w-[200px]"
+          >
             <div className="flex gap-4 items-center">
               <label className="inline-block min-w-[120px]">Array size</label>
               <div>
                 <input
                   className="w-60 inline-block p-2 bg-slate-200"
                   type="number"
+                  step="1"
+                  oninput="validity.valid||(value='');"
                   min="1"
                   max="1000"
                   {...register("arraySize")}
@@ -130,7 +137,7 @@ function App() {
                   className="w-60 inline-block p-2 bg-slate-200"
                   min="0"
                   max="10000000000"
-                  {...register("searchValue")}
+                  {...register("searchValue", { maxLength: 3 })}
                 />
               </div>
             </div>
@@ -149,6 +156,7 @@ function App() {
                   </div>
                   <div>---{">"}</div>
                   <Square element={array[searchedIndex]} />
+                  <div>comparisons: {comparisonsNumber}</div>
                 </div>
               )
             ) : (

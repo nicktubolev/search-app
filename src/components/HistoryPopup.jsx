@@ -1,4 +1,4 @@
-import { useHistoryMessages } from "../hooks/useCreateHistoryMessages";
+import { useHistoryMessages } from "../hooks/useHistoryMessages";
 import PopupSearchApp from "./UI/Popup";
 
 const HistoryPopup = ({ popupIsOpen, closePopup }) => {
@@ -15,8 +15,9 @@ const HistoryPopup = ({ popupIsOpen, closePopup }) => {
                 <li className="flex flex-col gap-1">
                   <div>
                     <div>method: <span className="font-bold">{message.method}</span></div>
-                    <div>array: {message.array.map(element => element.number)}</div>
+                    <div>array: {message.array.map(element => element.number).join(' ')}</div>
                     <div>founded position: {message.foundedIndex ? message.foundedIndex : 'index was not found'}</div>
+                    <div>comparisons: {message.comparisons && message.comparisons}</div>
                   </div>
                   <span className="text-gray-400">{message.date}</span>
                 </li>
