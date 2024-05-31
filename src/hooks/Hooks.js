@@ -46,6 +46,12 @@ class Hooks {
     return { createHistoryMessage };
   }
 
+  useHistoryMessages() {
+    const unparsedMessages = window.localStorage.getItem("historyMessages");
+    const messages = unparsedMessages ? JSON.parse(unparsedMessages) : [];
+    return messages
+  }
+ 
   clearElementsStatus(array, setArray) {
     const updatedArray = [...array];
 

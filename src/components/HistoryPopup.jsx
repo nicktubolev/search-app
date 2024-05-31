@@ -1,14 +1,25 @@
-import { useHistoryMessages } from "../hooks/useHistoryMessages";
 import PopupSearchApp from "./UI/Popup";
+import Button from "./UI/Button";
+import { hooks } from "../hooks/Hooks";
 
 const HistoryPopup = ({ popupIsOpen, closePopup }) => {
-  const { historyMessages } = useHistoryMessages();
+  const  historyMessages  = hooks.useHistoryMessages();
+
+  const clearHistory = () => {
+    window.localStorage.removeItem('historyMessages')
+  }
 
   return (
     <div>
       <PopupSearchApp popupIsOpen={popupIsOpen} closePopup={closePopup}>
         <div className="h-screen overflow-y-auto no-scrollbar pb-20 mt-6">
-          <h2 className="font-bold flex justify-center mb-6 absolute top-4 left-1/2 text-lg">History</h2>
+          <div>
+            <h2 className="font-bold flex justify-center mb-6 absolute top-4 left-1/2 text-lg">History</h2>
+            <div className="absolute top-3 left-10">
+            <Button onClick={clearHistory} text={'Clear'}/>
+
+            </div>
+          </div>  
           <ul className="flex flex-col gap-4">
             {historyMessages &&
               historyMessages.map((message) => (
