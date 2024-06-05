@@ -40,7 +40,7 @@ class App extends Component {
          input  = +this.state.formData.arraySize
         if (
           Number.isInteger(input) &&
-          input <=   1000 &&
+          input <= 1000 &&
           input >= 0
         ) return true;
         break;
